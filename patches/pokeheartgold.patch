@@ -1,5 +1,5 @@
 diff --git a/include/berry_pots_app_internal.h b/include/berry_pots_app_internal.h
-index a9abedc..f2e5cb3 100644
+index a9abedc06..f2e5cb320 100644
 --- a/include/berry_pots_app_internal.h
 +++ b/include/berry_pots_app_internal.h
 @@ -117,16 +117,7 @@ void ov17_02203638(BerryPotsAppData *data);
@@ -20,7 +20,7 @@ index a9abedc..f2e5cb3 100644
  
  #endif // POKEHEARTGOLD_BERRY_POTS_APP_INTERNAL_H
 diff --git a/include/field/overlay_01_02204004.h b/include/field/overlay_01_02204004.h
-index b5141a6..1683b1b 100644
+index b5141a62a..1683b1b55 100644
 --- a/include/field/overlay_01_02204004.h
 +++ b/include/field/overlay_01_02204004.h
 @@ -114,7 +114,7 @@ void ov01_02204634(FieldSystemUnkSubCC *unkCC);                    // UnkCC_Free
@@ -33,7 +33,7 @@ index b5141a6..1683b1b 100644
  void ov01_02204764(FieldSystemUnkSub104 *unk104);
  void ov01_0220476C(FieldSystemUnkSub104 *unk104, NNSG3dRenderObj *renderObj, MapPropAnimation **animation, int count);
 diff --git a/include/overlay_01_021F1348.h b/include/overlay_01_021F1348.h
-index 472ee95..6d43a83 100644
+index 472ee9599..6d43a834a 100644
 --- a/include/overlay_01_021F1348.h
 +++ b/include/overlay_01_021F1348.h
 @@ -62,7 +62,7 @@ UnkOv01_021FFECC *ov01_021F1430(void *a0, int a1, int a2, int a3);
@@ -46,7 +46,7 @@ index 472ee95..6d43a83 100644
  void ov01_021F19F4(void *a0, UnkOv01_021FFECC_sub *a1, int a2, int a3, int a4);
  void ov01_021F1640(int a0);
 diff --git a/include/overlay_01_021FFECC.h b/include/overlay_01_021FFECC.h
-index 2e67b9f..2b23111 100644
+index 2e67b9f29..2b2311167 100644
 --- a/include/overlay_01_021FFECC.h
 +++ b/include/overlay_01_021FFECC.h
 @@ -5,6 +5,6 @@
@@ -57,8 +57,118 @@ index 2e67b9f..2b23111 100644
 +void *ov01_021FFF5C(LocalMapObject *mapObject, int a1);
  
  #endif // POKEHEARTGOLD_OV_01_021FFECC_H
+diff --git a/include/overlay_01_022053EC.h b/include/overlay_01_022053EC.h
+index e9aa68749..12d17d06b 100644
+--- a/include/overlay_01_022053EC.h
++++ b/include/overlay_01_022053EC.h
+@@ -4,7 +4,11 @@
+ #include "field_system.h"
+ 
+ u32 ov01_022052C4(FieldEffectManager *fieldEffectManager, VecFx32 *a1);
++#ifdef SDK_PC
++BOOL ov01_022052F4(u32 a0); /* the asm reads r0, which the DS caller leaves set */
++#else
+ BOOL ov01_022052F4();
++#endif
+ void ov01_02205424(FieldSystem *fieldSystem);
+ BOOL ov01_0220553C(LocalMapObject *mapObject);
+ void ov01_022057D0(FieldSystem *fieldSystem);
+diff --git a/include/render_window.h b/include/render_window.h
+index 20a3caf55..ad2d144c8 100644
+--- a/include/render_window.h
++++ b/include/render_window.h
+@@ -48,6 +48,10 @@ void sub_0200E398(BgConfig *bgConfig, u32 a1, u32 a2, u32 a3, enum HeapID heapID
+ u32 sub_0200E3D8(void);
+ u32 sub_0200E640(int frame);
+ void sub_0200EB68(Window *window, int a1);
++#ifdef SDK_PC
++void sub_0200F478(void *icon); /* the asm reads r0, which the DS caller leaves set */
++#else
+ void sub_0200F478(void);
++#endif
+ 
+ #endif // POKEHEARTGOLD_RENDER_WINDOW_H
+diff --git a/include/sound_02004A44.h b/include/sound_02004A44.h
+index 91057da9b..d2214a074 100644
+--- a/include/sound_02004A44.h
++++ b/include/sound_02004A44.h
+@@ -51,7 +51,11 @@ void GF_SndHandleSetPlayerVolume(u32 a0, u32 a1);
+ void GF_SndHandleSetInitialVolume(s32 a0, s32 a1);
+ u16 GF_GetVolumeBySeqNo();
+ 
++#ifdef SDK_PC
++void sub_02005448(u32 seqNo); /* the asm reads r0, which the DS caller leaves set */
++#else
+ void sub_02005448(void);
++#endif
+ void Sound_SetScene(int a0);
+ void sub_02005BEC(BOOL);
+ 
+diff --git a/include/unk_0202D230.h b/include/unk_0202D230.h
+index ad53fb5fa..110129702 100644
+--- a/include/unk_0202D230.h
++++ b/include/unk_0202D230.h
+@@ -10,7 +10,11 @@ void sub_0202D234(u32 a0);
+ u32 sub_0202D284(u32 a0, u32 a1, void *a2);
+ void sub_0202D308(u32 a0, u32 a1, void *a2);
+ void sub_0202D3B0(u32 a0, u8 a1, u32 a2, u32 a3);
++#ifdef SDK_PC
++u32 sub_0202D3DC(u32 a0); /* the asm reads r0, which the DS caller leaves set */
++#else
+ u32 sub_0202D3DC(void);
++#endif
+ void sub_0202D3E4(u32 a0, u32 a1);
+ u32 sub_0202D450(FrontierData *frontierData, u32 a1);
+ u32 sub_0202D488(FrontierData *frontierData, u32 a1);
+diff --git a/include/unk_02030A98.h b/include/unk_02030A98.h
+index 0a6fc7b4b..6cef61a54 100644
+--- a/include/unk_02030A98.h
++++ b/include/unk_02030A98.h
+@@ -31,6 +31,10 @@ void sub_0203126C(FrontierSave *a0, u32 a1, u32 a2, u16 a3);
+ u32 *sub_020312C4(SaveData *saveData, u32 a1, u32 *out);
+ u32 sub_020312E0(SaveData *saveData, u32 *a1, u32 a2, u32 a3);
+ u32 sub_02030E98(u32 a0);
++#ifdef SDK_PC
++void sub_02031188(FrontierSave *frontier); /* the asm reads r0, which the DS caller leaves set */
++#else
+ void sub_02031188(void);
++#endif
+ 
+ #endif // POKEHEARTGOLD_UNK_02030A98_H
+diff --git a/include/unk_02033AE0.h b/include/unk_02033AE0.h
+index d1b050f8e..ebf70bc4c 100644
+--- a/include/unk_02033AE0.h
++++ b/include/unk_02033AE0.h
+@@ -10,7 +10,11 @@ u32 sub_020342C0(void);
+ u32 sub_020342B8(void);
+ u32 sub_02057A08(void);
+ s32 sub_02033FC4(u8 arg0);
++#ifdef SDK_PC
++s32 sub_02034044(u32 a0); /* the asm reads r0, which the DS caller leaves set */
++#else
+ s32 sub_02034044(void);
++#endif
+ void sub_02034154(void);
+ 
+ #endif // POKEHEARTGOLD_UNK_02033AE0_H
+diff --git a/include/unk_020632B0.h b/include/unk_020632B0.h
+index ddba4431b..e170cf086 100644
+--- a/include/unk_020632B0.h
++++ b/include/unk_020632B0.h
+@@ -5,7 +5,11 @@
+ 
+ BOOL TryGetSeenByNpcTrainers(FieldSystem *fieldSystem, BOOL doublesEligible);
+ int sub_0206457C(FieldSystem *fieldSystem, LocalMapObject *localMapObject, PlayerAvatar *playerAvatar, int a3, int a4, int a5, int a6, u16 trainerNum);
++#ifdef SDK_PC
++BOOL sub_02064598(int task); /* the asm reads the trainer's approach task in r0 */
++#else
+ BOOL sub_02064598(void);
++#endif
+ void sub_020645AC(int a0);
+ 
+ #endif // POKEHEARTGOLD_UNK_020632B0_H
 diff --git a/src/berry_pots_app.c b/src/berry_pots_app.c
-index 0516b05..9fc4ff4 100644
+index 0516b05fa..9fc4ff43a 100644
 --- a/src/berry_pots_app.c
 +++ b/src/berry_pots_app.c
 @@ -344,6 +344,11 @@ BOOL BerryPotsApp_Run(OverlayManager *manager, int *state) {
@@ -74,7 +184,7 @@ index 0516b05..9fc4ff4 100644
          return FALSE;
      }
 diff --git a/src/berry_pots_app_tasks.c b/src/berry_pots_app_tasks.c
-index 22b06bd..6cc7844 100644
+index 22b06bdac..6cc7844ea 100644
 --- a/src/berry_pots_app_tasks.c
 +++ b/src/berry_pots_app_tasks.c
 @@ -8,6 +8,16 @@
@@ -95,7 +205,7 @@ index 22b06bd..6cc7844 100644
      BerryPotsAppData *data;
      u8 unk4;
 diff --git a/src/error_handling.c b/src/error_handling.c
-index ea83500..c9416a4 100644
+index ea83500af..c9416a40b 100644
 --- a/src/error_handling.c
 +++ b/src/error_handling.c
 @@ -5,7 +5,18 @@
@@ -117,8 +227,25 @@ index ea83500..c9416a4 100644
      if (!sub_02037D78()) {
          return;
      }
+diff --git a/src/field/event_cutscene_shaymin.c b/src/field/event_cutscene_shaymin.c
+index 1d122b0e7..2460822a7 100644
+--- a/src/field/event_cutscene_shaymin.c
++++ b/src/field/event_cutscene_shaymin.c
+@@ -98,7 +98,12 @@ static BOOL ov02_022523D0(TaskManager *taskMan) {
+         u32 var = 0;
+         if (env->unk4 == 0) {
+             var = 1;
++#ifdef SDK_PC
++        /* on the DS env->unk4, tested above, is still in r0 */
++        } else if (ov01_022052F4(env->unk4)) {
++#else
+         } else if (ov01_022052F4()) {
++#endif
+             sub_02068B48(env->unk4);
+             var = 1;
+         }
 diff --git a/src/field/overlay_01_021FFECC.c b/src/field/overlay_01_021FFECC.c
-index 9bec086..e6d821a 100644
+index 9bec08662..e6d821aa1 100644
 --- a/src/field/overlay_01_021FFECC.c
 +++ b/src/field/overlay_01_021FFECC.c
 @@ -50,7 +50,7 @@ static NNSG3dRenderObj *ov01_021FFF50(UnkOv01_021FFECC *a0, int idx) {
@@ -140,7 +267,7 @@ index 9bec086..e6d821a 100644
  
  static BOOL ov01_021FFFCC(void *a0, UnkOv01_021FFFCD *a1) {
 diff --git a/src/field/overlay_01_02204004.c b/src/field/overlay_01_02204004.c
-index aefcc69..831e4e9 100644
+index aefcc6951..831e4e953 100644
 --- a/src/field/overlay_01_02204004.c
 +++ b/src/field/overlay_01_02204004.c
 @@ -396,8 +396,8 @@ void ov01_02204688(FieldSystemUnkSubCC *unkCC, NNSG3dRenderObj *renderObj) { //
@@ -155,7 +282,7 @@ index aefcc69..831e4e9 100644
  
  static void ov01_022046A4(NNSFndAllocator *pAllocator, NNSG3dAnmObj **pAlloc, void *res, int a3) {
 diff --git a/src/field/weather_manager.c b/src/field/weather_manager.c
-index a8a81eb..e0e4138 100644
+index a8a81eb3e..e0e413881 100644
 --- a/src/field/weather_manager.c
 +++ b/src/field/weather_manager.c
 @@ -1883,9 +1883,17 @@ static const ov01_0220673C[] = { 16, 32, 16, 10 };
@@ -177,7 +304,7 @@ index a8a81eb..e0e4138 100644
  
      for (int i = 0; i < a1; i++) {
 diff --git a/src/field_system.c b/src/field_system.c
-index b7e6924..9a8a018 100644
+index b7e6924f5..9a8a018f4 100644
 --- a/src/field_system.c
 +++ b/src/field_system.c
 @@ -45,6 +45,13 @@ const OverlayManagerTemplate gApplication_ContinueFieldsys = {
@@ -195,7 +322,7 @@ index b7e6924..9a8a018 100644
      int unk0;
      int unk4;
 diff --git a/src/map_object.c b/src/map_object.c
-index 846e601..d51eb5b 100644
+index 846e6015a..d51eb5be9 100644
 --- a/src/map_object.c
 +++ b/src/map_object.c
 @@ -397,6 +397,11 @@ void FieldSystem_SyncMapObjectsToSaveEx(FieldSystem *fieldSystem, MapObjectManag
@@ -211,7 +338,7 @@ index 846e601..d51eb5b 100644
  
          count--;
 diff --git a/src/options_app.c b/src/options_app.c
-index 160cb0f..0b5492b 100644
+index 160cb0f26..0b5492b99 100644
 --- a/src/options_app.c
 +++ b/src/options_app.c
 @@ -516,6 +516,11 @@ static BOOL ov54_021E5CE4(OptionsApp_Data *data) {
@@ -226,8 +353,57 @@ index 160cb0f..0b5492b 100644
          GF_DestroyVramTransferManager();
          OptionsApp_FreeWindows(data);
  
+diff --git a/src/overlay_44_0222CDAC.c b/src/overlay_44_0222CDAC.c
+index fd814619f..abc38a9bb 100644
+--- a/src/overlay_44_0222CDAC.c
++++ b/src/overlay_44_0222CDAC.c
+@@ -1511,8 +1511,13 @@ s32 ov44_0222B528(UnkStruct_ov44_022319EC *arg0, s32 arg1) {
+         sub_0202C03C(arg0->unk0);
+         void *saveArray = SaveArray_Get(arg0->saveData, 31);
+         sub_02031710(saveArray);
++#ifdef SDK_PC
++        /* on the DS Save_Frontier_GetStatic's result is still in r0 for sub_02031188, which clears part of it */
++        sub_02031188(Save_Frontier_GetStatic(arg0->saveData));
++#else
+         Save_Frontier_GetStatic(arg0->saveData);
+         sub_02031188();
++#endif
+         arg0->unk348 = 14;
+         arg0->unk4 = sub_020396FC(arg0->saveData, 1188);
+         ov44_0222F510(arg0, 23, 1);
+@@ -4030,7 +4035,12 @@ u8 ov44_0222F8F0(UnkStruct_ov44_022319EC *arg0) {
+ 
+ void ov44_0222F910(UnkStruct_ov44_022319EC *arg0) {
+     if (arg0->unk18C != 0) {
++#ifdef SDK_PC
++        /* on the DS the icon tested above is still in r0 */
++        sub_0200F478(arg0->unk18C);
++#else
+         sub_0200F478();
++#endif
+         arg0->unk18C = 0;
+         if (WindowIsInUse(&arg0->unk2D0) != 0) {
+             ClearFrameAndWindow2(&arg0->unk2D0, 0);
+diff --git a/src/overlay_44_02235340.c b/src/overlay_44_02235340.c
+index 986a1fe46..a29eb0c09 100644
+--- a/src/overlay_44_02235340.c
++++ b/src/overlay_44_02235340.c
+@@ -821,8 +821,13 @@ s32 ov44_02233F20(UnkStruct_ov44_02235340 *arg0) {
+ 
+ void ov44_02233F3C(UnkStruct_ov44_02235340 *arg0) {
+     if (ov44_02233EF8(arg0) != 0) {
++#ifdef SDK_PC
++        /* on the DS the BGM number is still in r0 */
++        sub_02005448(GF_GetCurrentPlayingBGM());
++#else
+         GF_GetCurrentPlayingBGM();
+         sub_02005448();
++#endif
+     }
+ }
+ 
 diff --git a/src/sav_system_info.c b/src/sav_system_info.c
-index 81a3a82..72b91b0 100644
+index 81a3a8234..72b91b05d 100644
 --- a/src/sav_system_info.c
 +++ b/src/sav_system_info.c
 @@ -37,6 +37,9 @@ void Save_SysInfo_InitFromSystem(SysInfo *sys_info) {
@@ -240,8 +416,25 @@ index 81a3a82..72b91b0 100644
      u8 mac_address[6];
      OS_GetMacAddress(mac_address);
  
+diff --git a/src/scrcmd_battle.c b/src/scrcmd_battle.c
+index f027f7479..7baa85ed8 100644
+--- a/src/scrcmd_battle.c
++++ b/src/scrcmd_battle.c
+@@ -58,7 +58,12 @@ BOOL ScrCmd_TrainerStepTowardsPlayer(ScriptContext *ctx) {
+         return TRUE;
+     }
+ 
++#ifdef SDK_PC
++    /* on the DS *r5 is still in r0 here; the PC call has to pass it, or the asm reads garbage */
++    if (sub_02064598(*r5) == TRUE) {
++#else
+     if (sub_02064598() == TRUE) {
++#endif
+         sub_020645AC(*r5);
+         *r5 = 0;
+         *var1 = 1;
 diff --git a/src/sound_radio_sys.c b/src/sound_radio_sys.c
-index 17d5f65..f27412b 100644
+index 17d5f65a3..f27412b7e 100644
 --- a/src/sound_radio_sys.c
 +++ b/src/sound_radio_sys.c
 @@ -45,3 +45,22 @@ void SndRadio_PausePlayer(BOOL flag) {
@@ -268,7 +461,7 @@ index 17d5f65..f27412b 100644
 +}
 +#endif
 diff --git a/src/system.c b/src/system.c
-index c11563e..e78c185 100644
+index c11563e2d..e78c1858c 100644
 --- a/src/system.c
 +++ b/src/system.c
 @@ -121,7 +121,11 @@ void InitSystemForTheGame(void) {
@@ -283,3 +476,38 @@ index c11563e..e78c185 100644
      gSystem.vwaitTaskQueue = SysTaskQueue_PlacementNew(32, OS_AllocFromArenaLo(OS_ARENA_MAIN, SysTaskQueue_GetArenaSize(32), 4));
      gSystem.printTaskQueue = SysTaskQueue_PlacementNew(4, OS_AllocFromArenaLo(OS_ARENA_MAIN, SysTaskQueue_GetArenaSize(4), 4));
      GX_DispOff();
+diff --git a/src/unk_02037C94.c b/src/unk_02037C94.c
+index 622474bf5..52b2b063f 100644
+--- a/src/unk_02037C94.c
++++ b/src/unk_02037C94.c
+@@ -1440,8 +1440,13 @@ void sub_02039980(void *arg0) {
+ }
+ 
+ int sub_02039998(void) {
++#ifdef SDK_PC
++    /* on the DS sub_0203993C's result is still in r0 */
++    return sub_02034044(sub_0203993C());
++#else
+     sub_0203993C();
+     return sub_02034044();
++#endif
+ }
+ 
+ void sub_020399A4(s8 arg0) {
+diff --git a/src/unk_0204A3F4.c b/src/unk_0204A3F4.c
+index 8748b66e5..4be48da4d 100644
+--- a/src/unk_0204A3F4.c
++++ b/src/unk_0204A3F4.c
+@@ -159,7 +159,12 @@ void sub_0204A698(u32 a0) {
+ }
+ 
+ u32 sub_0204A6A0(u32 unused_0) {
++#ifdef SDK_PC
++    /* on the DS this is a tail call: the argument is still in r0 */
++    return sub_0202D3DC(unused_0);
++#else
+     return sub_0202D3DC();
++#endif
+ }
+ 
+ void sub_0204A6A8(FieldSystem *fieldSystem) {
