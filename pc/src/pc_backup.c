@@ -1,6 +1,7 @@
 /* Host save memory: the cartridge's 512 KB flash, kept in a .sav file next to the ROM
  * (or at $HG_SAVE). Same raw layout as a DS flash dump, so saves can move between the two.
- * Every write and erase is written through to the file before the call returns. */
+ * Every write and erase is written through to the file before the call returns, and the file is
+ * open only while being written, so other programs can copy or read it while the game runs. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +11,6 @@
 #define FLASH_SIZE (512 * 1024)
 
 static u8 sFlash[FLASH_SIZE];
-static FILE *sSaveFile;
 static char sPath[4096];
 
 const char *pc_backup_path(void) { return sPath[0] ? sPath : NULL; }
@@ -36,15 +36,16 @@ void pc_backup_open(const char *romPath) {
         if (dot == NULL || strchr(dot, '/') != NULL) dot = path + strlen(path);
         snprintf(dot, sizeof(sPath) - (dot - path), ".sav");
     }
-    sSaveFile = fopen(path, "r+b");
-    if (sSaveFile != NULL) {
-        size_t n = fread(sFlash, 1, FLASH_SIZE, sSaveFile);
+    FILE *f = fopen(path, "rb");
+    if (f != NULL) {
+        size_t n = fread(sFlash, 1, FLASH_SIZE, f);
+        fclose(f);
         if (n < FLASH_SIZE) memset(sFlash + n, 0xFF, FLASH_SIZE - n); // short file: rest reads as erased
         return;
     }
     memset(sFlash, 0xFF, FLASH_SIZE); // erased flash
-    sSaveFile = fopen(path, "w+b");
-    if (sSaveFile == NULL || fwrite(sFlash, 1, FLASH_SIZE, sSaveFile) != FLASH_SIZE || fflush(sSaveFile) != 0) {
+    f = fopen(path, "wb");
+    if (f == NULL || fwrite(sFlash, 1, FLASH_SIZE, f) != FLASH_SIZE || fclose(f) != 0) {
         perror(path);
         exit(1);
     }
@@ -52,10 +53,17 @@ void pc_backup_open(const char *romPath) {
 }
 
 static BOOL Persist(u32 offset, u32 len) {
-    if (fseek(sSaveFile, offset, SEEK_SET) == 0 && fwrite(sFlash + offset, 1, len, sSaveFile) == len && fflush(sSaveFile) == 0)
-        return TRUE;
-    perror("hg_pc: save write failed"); // the game then reports the save as failed
-    return FALSE;
+    FILE *f = fopen(sPath, "r+b");
+    BOOL ok;
+    if (f != NULL) {
+        ok = fseek(f, offset, SEEK_SET) == 0 && fwrite(sFlash + offset, 1, len, f) == len;
+    } else { /* the file was moved or deleted while playing: write all of it again */
+        f = fopen(sPath, "wb");
+        ok = f != NULL && fwrite(sFlash, 1, FLASH_SIZE, f) == FLASH_SIZE;
+    }
+    if (f != NULL && fclose(f) != 0) ok = FALSE;
+    if (!ok) perror("hg_pc: save write failed"); // the game then reports the save as failed
+    return ok;
 }
 
 BOOL CARDi_RequestStreamCommand(u32 src, u32 dst, u32 len, MIDmaCallback callback, void *arg, BOOL is_async,
