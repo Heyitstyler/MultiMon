@@ -16,14 +16,17 @@ void MI_Copy64B(const void *pSrc, void *pDest) { memmove(pDest, pSrc, 64); }
 void MI_Zero36B(void *pDest) { memset(pDest, 0, 36); }
 void MI_CpuFill8(void *dest, u8 data, u32 size) { memset(dest, data, size); }
 
+/* The DS clear loops store whole units while below dest + size, so a size that is not a multiple
+ * rounds up: MIi_CpuClearFast(0, p, 1) clears a word. The game relies on it: the battle healthbox's
+ * task state byte is reset that way, and left stale the opponent's box never shows. */
 void MIi_CpuClear32(u32 data, void *destp, u32 size) {
     u32 *d = destp;
-    for (u32 i = 0; i < size / 4; i++) d[i] = data;
+    for (u32 i = 0; i < (size + 3) / 4; i++) d[i] = data;
 }
 void MIi_CpuClearFast(u32 data, void *destp, u32 size) { MIi_CpuClear32(data, destp, size); }
 void MIi_CpuClear16(u16 data, void *destp, u32 size) {
     u16 *d = destp;
-    for (u32 i = 0; i < size / 2; i++) d[i] = data;
+    for (u32 i = 0; i < (size + 1) / 2; i++) d[i] = data;
 }
 
 /* Writes every word to the same address (a hardware FIFO port). */

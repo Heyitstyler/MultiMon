@@ -406,8 +406,10 @@ static void Flush(void) {
 }
 
 /* Once per game frame.
- * Windowed: music ticks run as the audio device plays, keeping just enough queued to last until the
- * next game frame: about 1.5 frame gaps, at least 1.25 frames at 60 Hz (less starves on WSLg). This
+ * Windowed: music ticks run as the audio device plays, keeping enough queued to last until the next
+ * game frame even when one is late: at least 4 frames at 60 Hz (67 ms; SDL_RenderPresent alone
+ * sometimes blocks 20-80 ms on Windows, and with 1.25 frames queued that crackled), more if frames
+ * come further apart. This
  * frame's worth of effect ticks is spread evenly between them. Sounds the game starts still start on
  * its frame.
  * Headless: one frame of driver time per game frame, so runs (HG_WAV, regression dumps) repeat exactly. */
@@ -419,7 +421,10 @@ void pc_snd_frame(void) {
         static float gap = 16.67e6f; /* ns between calls, smoothed */
         static u32 sEffectCycles, sEffectBusy; /* busy: music ticks with an effect channel sounding (HG_SND_LOG) */
         Uint64 now = SDL_GetTicksNS();
+        static Uint64 sMaxGap;
+        static int sLow = 1 << 30; /* HG_SND_LOG: least audio queued at a frame (near 0: the device ran dry, a click) */
         if (last != 0) gap = gap * 0.9f + MIN((float)(now - last), 100e6f) * 0.1f;
+        if (last != 0 && now - last > sMaxGap) sMaxGap = now - last;
         last = now;
         float speed = pc_cfg_speed();
         sEffectMute = speed == 0;
@@ -427,9 +432,10 @@ void pc_snd_frame(void) {
         sEffectCycles += CYCLES_PER_FRAME;
         int effectTicks = (int)(sEffectCycles / CYCLES_PER_TICK);
         sEffectCycles %= CYCLES_PER_TICK;
-        const float target = MAX(1.25f * 16.67e6f, 1.5f * gap) * (OUT_HZ * 4 / 1e9f); /* bytes */
+        const float target = MAX(4 * 16.67e6f, 1.5f * gap) * (OUT_HZ * 4 / 1e9f); /* bytes */
         const float tickBytes = (float)CYCLES_PER_TICK / CYCLES_PER_SAMPLE * 4;
         int queued = SDL_GetAudioStreamQueued(sStream);
+        sLow = MIN(sLow, queued);
         int musicTicks = queued < target ? (int)((target - queued) / tickBytes) + 1 : 0;
         for (int i = 0, done = 0; i < musicTicks || done < effectTicks; i++) {
             int due = musicTicks > 0 ? effectTicks * (i + 1) / musicTicks : effectTicks;
@@ -446,9 +452,12 @@ void pc_snd_frame(void) {
         sMusicTicks += musicTicks;
         sEffectTicks += effectTicks;
         if (sLog && now - sLogAt >= 1000000000u) { /* HG_SND_LOG: the two clocks, once a second */
-            fprintf(stderr, "hg_pc: snd: %d music ticks, %d effect ticks, effects sounding %d ms; music players %04x channels %04x\n",
-                    sMusicTicks, sEffectTicks, (int)(sEffectBusy * 1000.0f * CYCLES_PER_TICK / ARM7_HZ), PC_SndMusicPlayers(), sMusicCh);
+            fprintf(stderr, "hg_pc: snd: %d music ticks, %d effect ticks, effects sounding %d ms; music players %04x channels %04x; lowest queue %d ms, longest frame %d ms\n",
+                    sMusicTicks, sEffectTicks, (int)(sEffectBusy * 1000.0f * CYCLES_PER_TICK / ARM7_HZ), PC_SndMusicPlayers(), sMusicCh,
+                    sLow * 1000 / (OUT_HZ * 4), (int)(sMaxGap / 1000000));
             sMusicTicks = sEffectTicks = sEffectBusy = 0;
+            sLow = 1 << 30;
+            sMaxGap = 0;
             sLogAt = now;
         }
         return;
