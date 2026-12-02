@@ -80,6 +80,8 @@ static DWORD WINAPI Watchdog(void *arg) {
 }
 
 static void WatchdogStart(void) {
+    ULONG guard = 64 * 1024; /* stack OnCrash can still use after a stack overflow, or the process dies silently */
+    SetThreadStackGuarantee(&guard);
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &sMainThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
     SetUnhandledExceptionFilter(OnCrash);
     CloseHandle(CreateThread(NULL, 0, Watchdog, NULL, 0, NULL));
@@ -108,6 +110,14 @@ static void WatchdogStart(void) {
 #endif
 
 void NitroMain(void);
+
+/* A plain exit() (window closed, menu quit, power off) prints nothing else; this says which path it was. */
+static void ExitNote(void) {
+    void *frames[32];
+    int n = BACKTRACE(frames, 32);
+    fprintf(stderr, "hg_pc: exit() called, backtrace:\n");
+    PrintFrames(frames, n);
+}
 
 void pc_watchdog_kick(void) { WATCHDOG_KICK(); }
 
@@ -186,6 +196,7 @@ int main(int argc, char **argv) {
     pc_argv = argv;
     pc_cfg_load();
     WatchdogStart();
+    atexit(ExitNote);
     /* ROM: command line, $HG_ROM, the remembered one, or ask (windowed only). */
     const char *rom = argc > 1 ? argv[1] : getenv("HG_ROM");
     if (rom == NULL || *rom == 0) rom = pc_cfg_rom();

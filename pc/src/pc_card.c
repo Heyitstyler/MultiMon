@@ -19,3 +19,19 @@ void CARDi_ReadRom(u32 dma, const void *src, void *dst, u32 len, MIDmaCallback c
         callback(arg);
     }
 }
+
+/* Anti-piracy checks (lib/dsprot, and a card status read): answer as a genuine cartridge in a real DS.
+ * Answering 0 to all of them (the generated offline stubs) reads as a pirated copy, and the game then
+ * punishes it: every field map load and exit adds system tasks that never end, until the task pool
+ * runs out and a map change crashes. The "not" checks run their callback when they pass. */
+static u32 Passes(void *callback) {
+    if (callback != NULL) ((void (*)(void))callback)();
+    return 1;
+}
+u32 DSProt_DetectFlashcart(void *callback) { (void)callback; return 0; }
+u32 DSProt_DetectEmulator(void *callback) { (void)callback; return 0; }
+u32 DSProt_DetectDummy(void *callback) { (void)callback; return 0; }
+u32 DSProt_DetectNotFlashcart(void *callback) { return Passes(callback); }
+u32 DSProt_DetectNotEmulator(void *callback) { return Passes(callback); }
+u32 DSProt_DetectNotDummy(void *callback) { return Passes(callback); }
+int CARD_SpiWaitGetStatus(void) { return 0xAA; } /* what the game expects from its own cartridge */

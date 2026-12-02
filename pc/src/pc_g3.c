@@ -552,6 +552,11 @@ static LONG CALLBACK OnException(EXCEPTION_POINTERS *ep) {
         TrapStepped();
         return EXCEPTION_CONTINUE_EXECUTION;
     }
+    /* Other errors (stack overflow, divide by zero, ...): say so now. A stack overflow can kill the
+     * unhandled-exception filter before it prints, and a loaded DLL may have replaced that filter. */
+    if ((er->ExceptionCode & 0xF0000000u) == 0xC0000000u) {
+        fprintf(stderr, "hg_pc: exception %08lx at eip [0x%08x]\n", er->ExceptionCode, (u32)ep->ContextRecord->Eip);
+    }
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
